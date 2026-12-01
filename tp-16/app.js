@@ -12,7 +12,6 @@ const GENRES = [
   { label: "Terror", value: "Horror" },
   { label: "Anime", value: "Anime" }
 ];
-
 const STATUS_NAMES = {
   "Running": "En emisión",
   "Ended": "Finalizada",
@@ -38,7 +37,6 @@ const modal = new bootstrap.Modal(modalEl);
 const detailTitle = document.getElementById("detail-title");
 const detailBody = document.getElementById("detail-body");
 
-
 const state = {
   mode: "browse",     
   query: "",
@@ -51,28 +49,23 @@ const state = {
   loading: false,
   requestId: 0
 };
-
 function escapeHTML(text) {
   const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   return String(text === undefined || text === null ? "" : text).replace(/[&<>"']/g, function (c) {
     return map[c];
   });
 }
-
 function htmlToText(html) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   return doc.body.textContent.trim();
 }
-
 function secureURL(url) {
   return String(url || "").replace("http://", "https://");
 }
-
 function posterURL(show, size) {
   if (!show.image) return "";
   return secureURL(show.image[size] || show.image.medium || show.image.original);
 }
-
 async function fetchJSON(url) {
   const response = await fetch(url);
   if (!response.ok) {
@@ -82,14 +75,12 @@ async function fetchJSON(url) {
   }
   return response.json();
 }
-
 function genreLabel(value) {
   for (let i = 0; i < GENRES.length; i++) {
     if (GENRES[i].value === value) return GENRES[i].label;
   }
   return value;
 }
-
 function addShows(list) {
   list.forEach(function (show) {
     if (show && show.image && !state.byId[show.id]) {
@@ -98,13 +89,11 @@ function addShows(list) {
     }
   });
 }
-
 function getFiltered() {
   return state.all.filter(function (show) {
     return !state.genre || (show.genres || []).indexOf(state.genre) !== -1;
   });
 }
-
 async function loadNextApiPage() {
   try {
     const list = await fetchJSON(API_URL + "/shows?page=" + state.apiPage);
@@ -146,7 +135,6 @@ function createCard(show) {
     '</article>';
   return col;
 }
-
 function render() {
   const filtered = getFiltered();
   const shown = filtered.slice(0, state.visible);
@@ -157,7 +145,6 @@ function render() {
     fragment.appendChild(createCard(show));
   });
   grid.appendChild(fragment);
-
   emptyMsg.classList.toggle("d-none", shown.length > 0 || state.loading);
 
   let text = "Mostrando " + shown.length + " series";
@@ -168,7 +155,6 @@ function render() {
   const hasMore = filtered.length > state.visible || (state.mode === "browse" && !state.apiDone);
   loadMoreBtn.classList.toggle("d-none", !hasMore);
 }
-
 function setLoadMoreLoading(isLoading) {
   loadMoreBtn.disabled = isLoading;
   loadMoreSpinner.classList.toggle("d-none", !isLoading);
@@ -183,8 +169,6 @@ function showError(error) {
   errorText.textContent = "No pudimos cargar las series: " + detail + ".";
   errorBox.classList.remove("d-none");
 }
-
-// ---------- Acciones ----------
 async function startBrowse() {
   state.requestId = state.requestId + 1;
   const requestId = state.requestId;
@@ -220,7 +204,6 @@ async function startBrowse() {
     }
   }
 }
-
 async function startSearch(query) {
   state.requestId = state.requestId + 1;
   const requestId = state.requestId;
@@ -258,7 +241,6 @@ async function startSearch(query) {
     }
   }
 }
-
 async function loadMore() {
   if (state.loading) return;
   state.loading = true;
@@ -276,7 +258,6 @@ async function loadMore() {
     render();
   }
 }
-
 async function changeGenre(value) {
   if (state.loading) return;
   state.genre = value;
@@ -297,8 +278,6 @@ async function changeGenre(value) {
     render();
   }
 }
-
-// ---------- Modal de detalle ----------
 function openDetail(id) {
   const show = state.byId[id];
   if (!show) return;
@@ -335,7 +314,6 @@ function openDetail(id) {
     linkHTML = '<a class="btn btn-outline-tv btn-sm" href="' + escapeHTML(show.officialSite) +
       '" target="_blank" rel="noopener">Sitio oficial</a>';
   }
-
   detailTitle.textContent = show.name;
   detailBody.innerHTML =
     '<div class="row g-4">' +
@@ -350,8 +328,6 @@ function openDetail(id) {
     '</div>';
   modal.show();
 }
-
-// ---------- Géneros ----------
 function setActiveChip(value) {
   categoriesBox.querySelectorAll(".chip").forEach(function (chip) {
     const active = chip.dataset.value === value;
@@ -359,7 +335,6 @@ function setActiveChip(value) {
     chip.setAttribute("aria-pressed", active);
   });
 }
-
 GENRES.forEach(function (genre) {
   const chip = document.createElement("button");
   chip.type = "button";
@@ -368,31 +343,24 @@ GENRES.forEach(function (genre) {
   chip.dataset.value = genre.value;
   categoriesBox.appendChild(chip);
 });
-
-// ---------- Eventos ----------
 categoriesBox.addEventListener("click", function (event) {
   const chip = event.target.closest(".chip");
   if (chip) changeGenre(chip.dataset.value);
 });
-
 searchForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const query = searchInput.value.trim();
   if (query) startSearch(query);
 });
-
 resetBtn.addEventListener("click", function () {
   searchInput.value = "";
   startBrowse();
 });
-
 grid.addEventListener("click", function (event) {
   const button = event.target.closest("button[data-id]");
   if (button) openDetail(button.dataset.id);
 });
-
 loadMoreBtn.addEventListener("click", loadMore);
-
 retryBtn.addEventListener("click", function () {
   if (state.mode === "search") {
     startSearch(state.query);
@@ -400,6 +368,5 @@ retryBtn.addEventListener("click", function () {
     startBrowse();
   }
 });
-
 setActiveChip("");
 startBrowse();
