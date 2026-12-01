@@ -19,7 +19,6 @@
 
   <main class="container py-4">
 
-    <!-- Buscador -->
     <form id="search-form" class="row g-2 mb-3" role="search">
       <div class="col-12 col-md-8 col-lg-6">
         <label for="search" class="visually-hidden">Buscar series</label>
@@ -34,24 +33,20 @@
       </div>
     </form>
 
-    <!-- Filtro por género -->
     <div id="categories" class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Géneros"></div>
 
     <p id="summary" class="tv-summary" aria-live="polite"></p>
 
-    <!-- Spinner de carga inicial -->
     <div id="initial-spinner" class="text-center py-5 d-none" role="status">
       <div class="spinner-border tv-spinner" style="width:3rem;height:3rem"></div>
       <p class="mt-3 mb-0">Cargando series…</p>
     </div>
 
-    <!-- Error -->
     <div id="error-box" class="alert alert-danger d-none" role="alert">
       <p id="error-text" class="mb-2"></p>
       <button id="retry-btn" type="button" class="btn btn-sm btn-danger">Reintentar</button>
     </div>
 
-    <!-- Grilla de cartas -->
     <div id="grid" class="row g-4 row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6"></div>
 
     <p id="empty" class="text-center py-5 d-none">
@@ -66,7 +61,6 @@
     </div>
   </main>
 
-  <!-- Modal de detalle -->
   <div class="modal fade" id="detail-modal" tabindex="-1" aria-labelledby="detail-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
       <div class="modal-content">
