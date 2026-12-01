@@ -3,7 +3,6 @@ body {
   color: #eceef2;
 }
 
-/* ---------- Encabezado ---------- */
 .tv-header {
   background-color: #0c0d10;
   color: #ffffff;
@@ -23,7 +22,6 @@ body {
 .tv-summary { color: #a9aebb; font-size: 1.05rem; }
 .tv-spinner { color: #f5b301; }
 
-/* ---------- Botones ---------- */
 .btn-tv {
   background-color: #f5b301;
   border-color: #f5b301;
@@ -61,7 +59,6 @@ body {
 .chip:hover { background-color: #23252d; }
 .chip.active { background-color: #f5b301; border-color: #f5b301; color: #14151a; }
 
-/* ---------- Cartas ---------- */
 .show-card {
   height: 100%;
   background-color: #1f2128;
@@ -86,7 +83,6 @@ body {
 .show-body .btn { margin-top: auto; }
 .show-body .show-rating { margin-bottom: .6rem; }
 
-/* ---------- Modal ---------- */
 .detail-poster { width: 100%; max-width: 260px; border-radius: .5rem; }
 .detail-list dt { font-weight: 700; margin-top: .5rem; }
 .detail-list dd { margin: 0; color: #c3c7d1; }
