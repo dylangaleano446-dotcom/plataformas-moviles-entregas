@@ -1,5 +1,5 @@
 const API_URL = "https://api.tvmaze.com";
-const PAGE_SIZE = 24;     // cuántas series se muestran por vez
+const PAGE_SIZE = 24;     
 const MAX_PAGES_PER_CLICK = 4;
 
 const GENRES = [
@@ -19,8 +19,6 @@ const STATUS_NAMES = {
   "To Be Determined": "A definir",
   "In Development": "En desarrollo"
 };
-
-// ---------- DOM ----------
 const grid = document.getElementById("grid");
 const summary = document.getElementById("summary");
 const categoriesBox = document.getElementById("categories");
@@ -40,21 +38,20 @@ const modal = new bootstrap.Modal(modalEl);
 const detailTitle = document.getElementById("detail-title");
 const detailBody = document.getElementById("detail-body");
 
-// ---------- Estado ----------
+
 const state = {
-  mode: "browse",     // "browse" = listado general, "search" = resultado de búsqueda
+  mode: "browse",     
   query: "",
   genre: "",
-  all: [],            // series ya descargadas
-  byId: {},           // series por id (para el modal)
-  apiPage: 0,         // próxima página del listado general
-  apiDone: false,     // ya no hay más páginas
-  visible: PAGE_SIZE, // cuántas series se muestran
+  all: [],            
+  byId: {},           
+  apiPage: 0,         
+  apiDone: false,     
+  visible: PAGE_SIZE, 
   loading: false,
   requestId: 0
 };
 
-// ---------- Utilidades ----------
 function escapeHTML(text) {
   const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   return String(text === undefined || text === null ? "" : text).replace(/[&<>"']/g, function (c) {
@@ -93,7 +90,6 @@ function genreLabel(value) {
   return value;
 }
 
-// ---------- Datos ----------
 function addShows(list) {
   list.forEach(function (show) {
     if (show && show.image && !state.byId[show.id]) {
@@ -116,14 +112,12 @@ async function loadNextApiPage() {
     addShows(list);
   } catch (error) {
     if (error.status === 404) {
-      state.apiDone = true; // no hay más páginas
+      state.apiDone = true; 
     } else {
       throw error;
     }
   }
 }
-
-// Descarga páginas hasta tener suficientes series para mostrar
 async function fillUntilEnough() {
   if (state.mode !== "browse") return;
   let pages = 0;
@@ -132,8 +126,6 @@ async function fillUntilEnough() {
     pages++;
   }
 }
-
-// ---------- Render ----------
 function createCard(show) {
   const col = document.createElement("div");
   col.className = "col";
@@ -409,6 +401,5 @@ retryBtn.addEventListener("click", function () {
   }
 });
 
-// ---------- Inicio ----------
 setActiveChip("");
 startBrowse();
