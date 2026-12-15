@@ -1,8 +1,6 @@
-// Dirección de la API
 const URL_API = "https://api.tvmaze.com";
 const POR_PAGINA = 24;
 
-// Los valores van en inglés porque así los devuelve la API
 const generos = [
   { nombre: "Todas", valor: "" },
   { nombre: "Drama", valor: "Drama" },
@@ -21,7 +19,6 @@ const estados = {
   "In Development": "En desarrollo"
 };
 
-// Elementos del HTML
 const grilla = document.getElementById("grilla");
 const resumen = document.getElementById("resumen");
 const contenedorGeneros = document.getElementById("generos");
@@ -42,14 +39,12 @@ const modal = new bootstrap.Modal(document.getElementById("modal"));
 let series = [];            // series descargadas
 let paginaApi = 0;          // próxima página a pedir
 let hayMasPaginas = true;
-let modo = "todas";         // "todas" o "busqueda"
+let modo = "todas";         
 let textoBuscado = "";
 let generoActual = "";
 let cantidadVisible = POR_PAGINA;
 let cargando = false;
-let ultimaTarea = null;     // para el botón Reintentar
-
-// ---------- Funciones auxiliares ----------
+let ultimaTarea = null;     
 
 function imagenSegura(url) {
   return url.replace("http://", "https://");
@@ -64,7 +59,7 @@ function nombreGenero(valor) {
   return valor;
 }
 
-// Series que cumplen con el género elegido
+// Series que cumplen con el género elegido //
 function seriesFiltradas() {
   if (generoActual === "") {
     return series;
@@ -74,7 +69,7 @@ function seriesFiltradas() {
   });
 }
 
-// ---------- Pedidos a la API ----------
+// ---------- Pedidos a la API ---------- //
 
 async function pedir(url) {
   const respuesta = await fetch(url);
@@ -97,14 +92,13 @@ async function cargarPagina() {
     });
   } catch (error) {
     if (error.estado === 404) {
-      hayMasPaginas = false; // se acabaron las páginas
+      hayMasPaginas = false; 
     } else {
       throw error;
     }
   }
 }
 
-// Pide páginas hasta tener suficientes series para mostrar
 async function completarSeries() {
   let intentos = 0;
   while (modo === "todas" && hayMasPaginas && seriesFiltradas().length < cantidadVisible && intentos < 4) {
@@ -112,8 +106,6 @@ async function completarSeries() {
     intentos++;
   }
 }
-
-// ---------- Mostrar en pantalla ----------
 
 function crearTarjeta(serie) {
   const col = document.createElement("div");
@@ -210,7 +202,7 @@ async function ejecutar(tarea) {
   mostrar();
 }
 
-// ---------- Acciones ----------
+// ---------- Acciones ---------- //
 
 async function verTodas() {
   modo = "todas";
@@ -255,7 +247,7 @@ async function elegirGenero(valor) {
   await completarSeries();
 }
 
-// ---------- Ventana de detalle ----------
+// ---------- Ventana de detalle ---------- //
 
 function abrirDetalle(serie) {
   let canal = "";
@@ -309,7 +301,7 @@ function abrirDetalle(serie) {
   modal.show();
 }
 
-// ---------- Eventos ----------
+// ---------- Eventos ---------- //
 
 generos.forEach(function (genero) {
   const boton = document.createElement("button");
@@ -348,6 +340,6 @@ btnReintentar.addEventListener("click", function () {
   ejecutar(ultimaTarea);
 });
 
-// ---------- Inicio ----------
+// ---------- Inicio ---------- //
 marcarGenero("");
 ejecutar(verTodas);
