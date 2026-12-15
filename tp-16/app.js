@@ -35,9 +35,9 @@ const modalTitulo = document.getElementById("modal-titulo");
 const modalCuerpo = document.getElementById("modal-cuerpo");
 const modal = new bootstrap.Modal(document.getElementById("modal"));
 
-// Variables del programa
-let series = [];            // series descargadas
-let paginaApi = 0;          // próxima página a pedir
+// Variables del programa //
+let series = [];            
+let paginaApi = 0;          
 let hayMasPaginas = true;
 let modo = "todas";         
 let textoBuscado = "";
