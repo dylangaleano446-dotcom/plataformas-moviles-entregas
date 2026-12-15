@@ -3,160 +3,123 @@ body {
   color: #eceef2;
 }
 
-.tv-header {
+.encabezado {
   background-color: #0c0d10;
-  color: #ffffff;
   padding: 2.5rem 0 2rem;
   border-bottom: 5px solid #f5b301;
 }
 
-.tv-title {
-  color: #ffffff;
+.encabezado h1 {
   font-weight: 800;
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  letter-spacing: -0.02em;
-  margin-bottom: 0.4rem;
+  font-size: 3rem;
 }
 
-.tv-lead {
-  color: #c3c7d1;
-}
-
-.tv-summary {
+.resumen {
   color: #a9aebb;
-  font-size: 1.05rem;
 }
 
-.tv-spinner {
-  color: #f5b301;
-}
-
-.btn-tv {
+.boton-amarillo {
   background-color: #f5b301;
   border-color: #f5b301;
   color: #14151a;
-  font-weight: 700;
-  padding: 0.55rem 1.5rem;
+  font-weight: bold;
 }
 
-.btn-tv:hover,
-.btn-tv:focus-visible {
+.boton-amarillo:hover,
+.boton-amarillo:disabled {
   background-color: #ffc933;
   border-color: #ffc933;
   color: #14151a;
 }
 
-.btn-tv:disabled {
-  background-color: #f5b301;
-  border-color: #f5b301;
-  color: #14151a;
-}
-
-.btn-outline-tv {
-  --bs-btn-color: #f5b301;
-  --bs-btn-border-color: #f5b301;
-  --bs-btn-hover-bg: #f5b301;
-  --bs-btn-hover-border-color: #f5b301;
-  --bs-btn-hover-color: #14151a;
-  --bs-btn-active-bg: #f5b301;
-  --bs-btn-active-color: #14151a;
-  font-weight: 600;
-}
-
-.chip {
+.genero {
   border: 1px solid #5b6070;
   background: transparent;
   color: #eceef2;
-  border-radius: 999px;
-  padding: 0.3rem 0.9rem;
-  font-weight: 600;
-  font-size: 0.9rem;
+  border-radius: 20px;
+  padding: 4px 14px;
 }
 
-.chip:hover {
+.genero:hover {
   background-color: #23252d;
 }
 
-.chip.active {
+.genero.activo {
   background-color: #f5b301;
   border-color: #f5b301;
   color: #14151a;
 }
 
-.show-card {
+.tarjeta {
   height: 100%;
   background-color: #1f2128;
   border: 1px solid #2d303a;
-  border-radius: 0.75rem;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-.show-poster {
+.tarjeta img {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   background-color: #2d303a;
 }
 
-.show-body {
-  padding: 0.8rem;
+.tarjeta-cuerpo {
+  padding: 12px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
-.show-name {
+.tarjeta h2 {
   font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.25;
-  margin-bottom: 0.3rem;
-  color: #ffffff;
+  font-weight: bold;
+  color: white;
 }
 
-.show-genres {
+.tarjeta-generos {
   color: #a9aebb;
   font-size: 0.85rem;
-  margin-bottom: 0.3rem;
 }
 
-.show-rating {
+.tarjeta-puntaje {
   color: #f5b301;
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin-bottom: 0.6rem;
+  font-weight: bold;
 }
 
-.show-body .btn {
+.tarjeta button {
   margin-top: auto;
+  color: #f5b301;
+  border-color: #f5b301;
 }
 
-.detail-poster {
+.tarjeta button:hover {
+  background-color: #f5b301;
+  color: #14151a;
+}
+
+.poster-modal {
   width: 100%;
   max-width: 260px;
-  border-radius: 0.5rem;
+  border-radius: 8px;
 }
 
-.detail-list dt {
-  font-weight: 700;
-  margin-top: 0.5rem;
+.datos dt {
+  margin-top: 8px;
 }
 
-.detail-list dd {
+.datos dd {
   margin: 0;
   color: #c3c7d1;
 }
 
-.detail-text p:last-child {
-  margin-bottom: 0;
-}
-
-.tv-footer {
+.pie {
   color: #a9aebb;
-  font-size: 0.9rem;
 }
 
-.tv-footer a {
+.pie a {
   color: #f5b301;
 }
