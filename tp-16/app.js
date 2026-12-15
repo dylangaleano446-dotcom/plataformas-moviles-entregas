@@ -34,8 +34,7 @@ const loadMoreBtn = document.getElementById("load-more");
 const loadMoreSpinner = document.getElementById("load-more-spinner");
 const loadMoreLabel = document.getElementById("load-more-label");
 
-const modalEl = document.getElementById("detail-modal");
-const modal = new bootstrap.Modal(modalEl);
+const modal = new bootstrap.Modal(document.getElementById("detail-modal"));
 const detailTitle = document.getElementById("detail-title");
 const detailBody = document.getElementById("detail-body");
 
@@ -102,7 +101,8 @@ async function buscarSeries(texto) {
   initialSpinner.classList.remove("d-none");
 
   try {
-    const respuesta = await fetch(${API_URL}/search/shows?q=${encodeURIComponent(texto)});
+    const url = API_URL + "/search/shows?q=" + encodeURIComponent(texto);
+    const respuesta = await fetch(url);
     if (!respuesta.ok) {
       throw new Error("Error en la búsqueda");
     }
@@ -126,7 +126,8 @@ async function buscarSeries(texto) {
 async function traerMasDeLaApi() {
   let intentos = 0;
   while (filtrarSeries().length < cantidadVisible && !finDeApi && intentos < 4) {
-    const respuesta = await fetch(${API_URL}/shows?page=${paginaApi});
+    const url = API_URL + "/shows?page=" + paginaApi;
+    const respuesta = await fetch(url);
 
     if (respuesta.status === 404) {
       finDeApi = true;
@@ -181,35 +182,34 @@ function mostrarSeries() {
     const imagen = serie.image.medium.replace("http://", "https://");
     const generosArr = Array.isArray(serie.genres) ? serie.genres : [];
     const generosTexto = generosArr.length > 0 ? generosArr.slice(0, 3).join(" · ") : "Sin género";
-    const puntaje = serie.rating && serie.rating.average ? ★ ${serie.rating.average} : "Sin puntaje";
+    const puntaje = serie.rating && serie.rating.average ? "★ " + serie.rating.average : "Sin puntaje";
 
     const col = document.createElement("div");
     col.className = "col";
-    col.innerHTML = `
-      <article class="show-card">
-        <img class="show-poster" src="${imagen}" alt="Póster de ${serie.name}" loading="lazy">
-        <div class="show-body">
-          <h2 class="show-name">${serie.name}</h2>
-          <p class="show-genres mb-1">${generosTexto}</p>
-          <p class="show-rating">${puntaje}</p>
-          <button type="button" class="btn btn-outline-tv btn-sm w-100" data-id="${serie.id}">
-            Ver más
-          </button>
-        </div>
-      </article>
-    `;
+    col.innerHTML =
+      '<article class="show-card">' +
+        '<img class="show-poster" src="' + imagen + '" alt="Póster de ' + serie.name + '" loading="lazy">' +
+        '<div class="show-body">' +
+          '<h2 class="show-name">' + serie.name + '</h2>' +
+          '<p class="show-genres mb-1">' + generosTexto + '</p>' +
+          '<p class="show-rating">' + puntaje + '</p>' +
+          '<button type="button" class="btn btn-outline-tv btn-sm w-100" data-id="' + serie.id + '">' +
+            'Ver más' +
+          '</button>' +
+        '</div>' +
+      '</article>';
     grid.appendChild(col);
   }
 
-  let textoResumen = Mostrando ${paraMostrar.length} series;
+  let textoResumen = "Mostrando " + paraMostrar.length + " series";
   if (modo === "buscar") {
-    textoResumen += ` para "${textoBusqueda}"`;
+    textoResumen += ' para "' + textoBusqueda + '"';
   }
   if (generoActual !== "") {
     const genObj = GENEROS.find(function (g) {
       return g.valor === generoActual;
     });
-    textoResumen += ` · género: ${genObj ? genObj.nombre : generoActual}`;
+    textoResumen += " · género: " + (genObj ? genObj.nombre : generoActual);
   }
   summary.textContent = textoResumen;
 
@@ -252,37 +252,36 @@ function verDetalle(id) {
   const estado = ESTADOS[serie.status] || serie.status || "Desconocido";
   const generosArr = Array.isArray(serie.genres) ? serie.genres : [];
   const generos = generosArr.length > 0 ? generosArr.join(", ") : "Sin género";
-  const puntaje = serie.rating && serie.rating.average ? ★ ${serie.rating.average} / 10 : "Sin puntaje";
-  const duracion = serie.runtime ? ${serie.runtime} min : "No especificada";
+  const puntaje = serie.rating && serie.rating.average ? "★ " + serie.rating.average + " / 10" : "Sin puntaje";
+  const duracion = serie.runtime ? serie.runtime + " min" : "No especificada";
   const sinopsis = serie.summary ? serie.summary : "<p>Sin sinopsis disponible.</p>";
 
   let botonSitio = "";
   if (serie.officialSite) {
-    botonSitio = <a class="btn btn-outline-tv btn-sm mt-2" href="${serie.officialSite}" target="_blank" rel="noopener">Sitio oficial</a>;
+    botonSitio = '<a class="btn btn-outline-tv btn-sm mt-2" href="' + serie.officialSite + '" target="_blank" rel="noopener">Sitio oficial</a>';
   }
 
   detailTitle.textContent = serie.name;
-  detailBody.innerHTML = `
-    <div class="row g-4">
-      <div class="col-12 col-md-5 text-center">
-        <img class="detail-poster" src="${imagen}" alt="Póster de ${serie.name}">
-      </div>
-      <div class="col-12 col-md-7">
-        <dl class="detail-list">
-          <dt>Géneros</dt><dd>${generos}</dd>
-          <dt>Estado</dt><dd>${estado}</dd>
-          <dt>Estreno</dt><dd>${serie.premiered || "Sin fecha"}</dd>
-          <dt>Idioma</dt><dd>${serie.language || "No especificado"}</dd>
-          <dt>Emisión</dt><dd>${canal}</dd>
-          <dt>Duración</dt><dd>${duracion}</dd>
-          <dt>Puntaje</dt><dd>${puntaje}</dd>
-        </dl>
-        <h3 class="fs-6 fw-bold mt-4">Sinopsis</h3>
-        <div class="detail-text">${sinopsis}</div>
-        ${botonSitio}
-      </div>
-    </div>
-  `;
+  detailBody.innerHTML =
+    '<div class="row g-4">' +
+      '<div class="col-12 col-md-5 text-center">' +
+        '<img class="detail-poster" src="' + imagen + '" alt="Póster de ' + serie.name + '">' +
+      '</div>' +
+      '<div class="col-12 col-md-7">' +
+        '<dl class="detail-list">' +
+          '<dt>Géneros</dt><dd>' + generos + '</dd>' +
+          '<dt>Estado</dt><dd>' + estado + '</dd>' +
+          '<dt>Estreno</dt><dd>' + (serie.premiered || "Sin fecha") + '</dd>' +
+          '<dt>Idioma</dt><dd>' + (serie.language || "No especificado") + '</dd>' +
+          '<dt>Emisión</dt><dd>' + canal + '</dd>' +
+          '<dt>Duración</dt><dd>' + duracion + '</dd>' +
+          '<dt>Puntaje</dt><dd>' + puntaje + '</dd>' +
+        '</dl>' +
+        '<h3 class="fs-6 fw-bold mt-4">Sinopsis</h3>' +
+        '<div class="detail-text">' + sinopsis + '</div>' +
+        botonSitio +
+      '</div>' +
+    '</div>';
 
   modal.show();
 }
