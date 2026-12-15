@@ -19,7 +19,6 @@ const ESTADOS = {
   "In Development": "En desarrollo"
 };
 
-// Elementos del DOM
 const grid = document.getElementById("grid");
 const summary = document.getElementById("summary");
 const categoriesBox = document.getElementById("categories");
@@ -35,20 +34,19 @@ const loadMoreBtn = document.getElementById("load-more");
 const loadMoreSpinner = document.getElementById("load-more-spinner");
 const loadMoreLabel = document.getElementById("load-more-label");
 
-const modal = new bootstrap.Modal(document.getElementById("detail-modal"));
+const modalEl = document.getElementById("detail-modal");
+const modal = new bootstrap.Modal(modalEl);
 const detailTitle = document.getElementById("detail-title");
 const detailBody = document.getElementById("detail-body");
 
-// Variables globales de control
 let seriesGuardadas = [];
-let modo = "explorar"; // "explorar" o "buscar"
+let modo = "explorar";
 let textoBusqueda = "";
 let generoActual = "";
 let paginaApi = 0;
 let finDeApi = false;
 let cantidadVisible = CANTIDAD_POR_PAGINA;
 
-// 1. Armar los botones de géneros
 function crearBotonesGeneros() {
   categoriesBox.innerHTML = "";
   for (let i = 0; i < GENEROS.length; i++) {
@@ -56,18 +54,17 @@ function crearBotonesGeneros() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip";
-    if (gen.valor === generoActual) btn.classList.add("active");
+    if (gen.valor === generoActual) {
+      btn.classList.add("active");
+    }
     btn.textContent = gen.nombre;
-    
     btn.addEventListener("click", function () {
       cambiarGenero(gen.valor);
     });
-    
     categoriesBox.appendChild(btn);
   }
 }
 
-// 2. Traer series generales de la API
 async function cargarSeriesIniciales() {
   modo = "explorar";
   textoBusqueda = "";
@@ -85,13 +82,13 @@ async function cargarSeriesIniciales() {
     await traerMasDeLaApi();
     mostrarSeries();
   } catch (error) {
+    console.error(error);
     mostrarError("No se pudieron cargar las series. Revisá tu conexión.");
   } finally {
     initialSpinner.classList.add("d-none");
   }
 }
 
-// 3. Buscar por nombre
 async function buscarSeries(texto) {
   modo = "buscar";
   textoBusqueda = texto;
@@ -106,35 +103,38 @@ async function buscarSeries(texto) {
 
   try {
     const respuesta = await fetch(${API_URL}/search/shows?q=${encodeURIComponent(texto)});
-    if (!respuesta.ok) throw new Error("Error en la búsqueda");
+    if (!respuesta.ok) {
+      throw new Error("Error en la búsqueda");
+    }
     const datos = await respuesta.json();
 
-    // La búsqueda devuelve { score, show }, guardamos solo los que tienen imagen
     for (let i = 0; i < datos.length; i++) {
       const serie = datos[i].show;
-      if (serie && serie.image) {
+      if (serie && serie.image && serie.image.medium) {
         seriesGuardadas.push(serie);
       }
     }
     mostrarSeries();
   } catch (error) {
+    console.error(error);
     mostrarError("Hubo un problema al buscar la serie.");
   } finally {
     initialSpinner.classList.add("d-none");
   }
 }
 
-// 4. Descargar páginas de la API hasta juntar suficientes series del género elegido
 async function traerMasDeLaApi() {
   let intentos = 0;
   while (filtrarSeries().length < cantidadVisible && !finDeApi && intentos < 4) {
     const respuesta = await fetch(${API_URL}/shows?page=${paginaApi});
-    
+
     if (respuesta.status === 404) {
       finDeApi = true;
       break;
     }
-    if (!respuesta.ok) throw new Error("Error al conectar con la API");
+    if (!respuesta.ok) {
+      throw new Error("Error al conectar con la API");
+    }
 
     const lista = await respuesta.json();
     paginaApi++;
@@ -142,24 +142,25 @@ async function traerMasDeLaApi() {
 
     for (let i = 0; i < lista.length; i++) {
       const serie = lista[i];
-      // Evitamos repetidos y series sin foto
-      const yaExiste = seriesGuardadas.some(s => s.id === serie.id);
-      if (serie.image && !yaExiste) {
+      const yaExiste = seriesGuardadas.some(function (s) {
+        return s.id === serie.id;
+      });
+      if (serie && serie.image && serie.image.medium && !yaExiste) {
         seriesGuardadas.push(serie);
       }
     }
   }
 }
 
-// 5. Filtrar las series guardadas según el género seleccionado
 function filtrarSeries() {
   if (generoActual === "") {
     return seriesGuardadas;
   }
-  return seriesGuardadas.filter(serie => serie.genres && serie.genres.includes(generoActual));
+  return seriesGuardadas.filter(function (serie) {
+    return Array.isArray(serie.genres) && serie.genres.includes(generoActual);
+  });
 }
 
-// 6. Dibujar las tarjetas en pantalla
 function mostrarSeries() {
   const filtradas = filtrarSeries();
   const paraMostrar = filtradas.slice(0, cantidadVisible);
@@ -178,7 +179,8 @@ function mostrarSeries() {
   for (let i = 0; i < paraMostrar.length; i++) {
     const serie = paraMostrar[i];
     const imagen = serie.image.medium.replace("http://", "https://");
-    const generosTexto = serie.genres.length > 0 ? serie.genres.slice(0, 3).join(" · ") : "Sin género";
+    const generosArr = Array.isArray(serie.genres) ? serie.genres : [];
+    const generosTexto = generosArr.length > 0 ? generosArr.slice(0, 3).join(" · ") : "Sin género";
     const puntaje = serie.rating && serie.rating.average ? ★ ${serie.rating.average} : "Sin puntaje";
 
     const col = document.createElement("div");
@@ -190,7 +192,7 @@ function mostrarSeries() {
           <h2 class="show-name">${serie.name}</h2>
           <p class="show-genres mb-1">${generosTexto}</p>
           <p class="show-rating">${puntaje}</p>
-          <button type="button" class="btn btn-outline-tv btn-sm w-100" onclick="verDetalle(${serie.id})">
+          <button type="button" class="btn btn-outline-tv btn-sm w-100" data-id="${serie.id}">
             Ver más
           </button>
         </div>
@@ -199,16 +201,18 @@ function mostrarSeries() {
     grid.appendChild(col);
   }
 
-  // Actualizar texto de resumen
   let textoResumen = Mostrando ${paraMostrar.length} series;
-  if (modo === "buscar") textoResumen += ` para "${textoBusqueda}"`;
+  if (modo === "buscar") {
+    textoResumen += ` para "${textoBusqueda}"`;
+  }
   if (generoActual !== "") {
-    const genObj = GENEROS.find(g => g.valor === generoActual);
+    const genObj = GENEROS.find(function (g) {
+      return g.valor === generoActual;
+    });
     textoResumen += ` · género: ${genObj ? genObj.nombre : generoActual}`;
   }
   summary.textContent = textoResumen;
 
-  // Mostrar u ocultar botón "Ver más"
   const hayMas = filtradas.length > cantidadVisible || (modo === "explorar" && !finDeApi);
   if (hayMas) {
     loadMoreBtn.classList.remove("d-none");
@@ -217,7 +221,6 @@ function mostrarSeries() {
   }
 }
 
-// 7. Cambiar filtro de género
 async function cambiarGenero(nuevoGenero) {
   generoActual = nuevoGenero;
   cantidadVisible = CANTIDAD_POR_PAGINA;
@@ -229,6 +232,7 @@ async function cambiarGenero(nuevoGenero) {
     try {
       await traerMasDeLaApi();
     } catch (error) {
+      console.error(error);
       mostrarError("Error al filtrar las series.");
     } finally {
       initialSpinner.classList.add("d-none");
@@ -237,18 +241,19 @@ async function cambiarGenero(nuevoGenero) {
   mostrarSeries();
 }
 
-// 8. Abrir modal con información de la serie
 function verDetalle(id) {
-  const serie = seriesGuardadas.find(s => s.id === id);
+  const serie = seriesGuardadas.find(function (s) {
+    return String(s.id) === String(id);
+  });
   if (!serie) return;
 
   const imagen = (serie.image.original || serie.image.medium).replace("http://", "https://");
   const canal = (serie.network && serie.network.name) || (serie.webChannel && serie.webChannel.name) || "No especificado";
   const estado = ESTADOS[serie.status] || serie.status || "Desconocido";
-  const generos = serie.genres.length > 0 ? serie.genres.join(", ") : "Sin género";
+  const generosArr = Array.isArray(serie.genres) ? serie.genres : [];
+  const generos = generosArr.length > 0 ? generosArr.join(", ") : "Sin género";
   const puntaje = serie.rating && serie.rating.average ? ★ ${serie.rating.average} / 10 : "Sin puntaje";
   const duracion = serie.runtime ? ${serie.runtime} min : "No especificada";
-  // La API manda la sinopsis con etiquetas <p> y <b>, las dejamos directo o ponemos texto por defecto
   const sinopsis = serie.summary ? serie.summary : "<p>Sin sinopsis disponible.</p>";
 
   let botonSitio = "";
@@ -282,7 +287,6 @@ function verDetalle(id) {
   modal.show();
 }
 
-// Funciones auxiliares de interfaz
 function limpiarPantalla() {
   grid.innerHTML = "";
   summary.textContent = "";
@@ -296,7 +300,13 @@ function mostrarError(mensaje) {
   errorBox.classList.remove("d-none");
 }
 
-// Eventos
+grid.addEventListener("click", function (e) {
+  const btn = e.target.closest("button[data-id]");
+  if (btn) {
+    verDetalle(btn.dataset.id);
+  }
+});
+
 searchForm.addEventListener("submit", function (e) {
   e.preventDefault();
   const texto = searchInput.value.trim();
@@ -313,8 +323,8 @@ resetBtn.addEventListener("click", function () {
 loadMoreBtn.addEventListener("click", async function () {
   loadMoreBtn.disabled = true;
   loadMoreSpinner.classList.remove("d-none");
-  loadMoreLabel.textContent = "Cargando…";
-  
+  loadMoreLabel.textContent = "Cargando...";
+
   cantidadVisible += CANTIDAD_POR_PAGINA;
 
   try {
@@ -323,6 +333,7 @@ loadMoreBtn.addEventListener("click", async function () {
     }
     mostrarSeries();
   } catch (error) {
+    console.error(error);
     mostrarError("No se pudieron cargar más series.");
   } finally {
     loadMoreBtn.disabled = false;
@@ -339,5 +350,4 @@ retryBtn.addEventListener("click", function () {
   }
 });
 
-// Arrancar la app
 cargarSeriesIniciales();
